@@ -1,0 +1,52 @@
+{
+    "base_app_url": "http://localhost:3012",
+    "email_from": "cronicle@example.com",
+    "smtp_hostname": "localhost",
+    "smtp_port": 25,
+    "secret_key": "CHANGE_THIS_SECRET",
+
+    "log_dir": "/data/cronicle/logs",
+    "log_filename": "[component].log",
+    "log_columns": ["hires_epoch", "date", "hostname", "component", "category", "code", "msg", "data"],
+    "log_archive_path": "/data/cronicle/logs/archives/[yyyy]/[mm]/[dd]/[filename]-[yyyy]-[mm]-[dd].log.gz",
+
+    "pid_file": "/var/run/cronicle.pid",
+    "debug_level": 6,
+    "maintenance": 0,
+    "list_row_max": 10000,
+    "job_data_expire_days": 180,
+
+    "server_comm_use_hostnames": 0,
+    "web_direct_connect": 0,
+    "web_socket_use_hostnames": 0,
+
+    "Storage": {
+        "engine": "Filesystem",
+        "Filesystem": {
+            "base_dir": "/data/cronicle/data"
+        }
+    },
+
+    "WebServer": {
+        "http_port": 3012,
+        "https": 0
+    },
+
+    "uid": "nobody",
+
+    "job_memory_max": 1073741824,
+    "job_memory_sustain": 0,
+    "job_cpu_max": 0,
+    "job_cpu_sustain": 0,
+    "job_log_max_size": 1073741824,
+
+    "server_timezone": "UTC",
+    "schedule_timezone": "UTC",
+
+    "queue": {
+        "enabled": false
+    },
+
+    "headless": false,
+    "echo": true
+}

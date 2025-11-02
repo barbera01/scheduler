@@ -1,0 +1,77 @@
+version: "3.8"
+
+services:
+  cronicle-acme:
+    image: aba/scheduler:latest
+    container_name: cronicle-acme
+    hostname: cronicle-manager
+    restart: unless-stopped
+
+    networks:
+      traefik:
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.scheduler.rule=Host(`${SCHEDULER_DOMAIN:-scheduler.home-cloud.uk}`)"
+      - "traefik.http.routers.scheduler.entrypoints=websecure"
+      - "traefik.http.services.scheduler.loadbalancer.server.port=3012"
+      - "traefik.http.routers.scheduler.tls=true"
+
+    volumes:
+      # ACME certificates and config
+      - acme_certs:/data/certs
+      - acme_config:/data/acme-config
+      # Store Cronicle data
+      - cronicle_data:/opt/cronicle/data
+
+      # Simple volume for network mount point (mount handled inside container)
+      - netbackup:/mnt/netbackup
+
+    environment:
+      # Cronicle settings
+      - CRONICLE_secret_key=${CRONICLE_SECRET_KEY:-CHANGE_THIS_TO_RANDOM_STRING}
+      - CRONICLE_base_app_url=http://localhost:3012
+      - TZ=${TZ:-UTC}
+
+      # ACME.sh settings
+      - ACME_EMAIL=${ACME_EMAIL:-your-email@example.com}
+
+      # CIFS share configuration
+      - CIFS_SHARE=${CIFS_SHARE:-//172.16.99.17/netbackup}
+      - CIFS_USERNAME=${CIFS_USERNAME:-username}
+      - CIFS_PASSWORD=${CIFS_PASSWORD:-password}
+      - CIFS_DOMAIN=${CIFS_DOMAIN:-}
+
+      # NFS share configuration (alternative to CIFS)
+      - NFS_SHARE=${NFS_SHARE:-}
+
+      # DNS Provider API credentials (examples)
+      # Cloudflare:
+      - CF_Token=${CF_Token}
+      - CF_Account_ID=${CF_Account_ID}
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3012/api/app/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    cap_add:
+      - SYS_ADMIN # Required for mounting network shares
+      - DAC_READ_SEARCH # Required for CIFS
+      - SYS_RAWIO # Required for CIFS
+
+    privileged: true # This will allow CIFS mounting
+
+    command: manager # Run as manager node
+
+volumes:
+  cronicle_data:
+  acme_certs:
+  acme_config:
+  netbackup:
+
+networks:
+  traefik:
+    external: true
